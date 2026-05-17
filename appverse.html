@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AppVerse — Global App & Game Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07070F;
+  --surface: #0F0F1A;
+  --surface2: #16162A;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0F0F8;
+  --muted: #8888AA;
+  --accent: #7C5CFF;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Outfit', system-ui, sans-serif; min-height: 100vh; }
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,7,15,0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+.hdr {
+  max-width: 1440px; margin: 0 auto;
+  height: 60px; padding: 0 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.logo {
+  font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #7C5CFF 0%, #FF5CF3 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap; flex-shrink: 0;
+}
+.logo-hex { font-size: 1.5rem; }
+.search-wrap {
+  flex: 1; max-width: 500px; position: relative;
+}
+.search-wrap input {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 0.55rem 1rem 0.55rem 2.8rem;
+  color: var(--text); font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem; outline: none;
+  transition: border-color 0.2s;
+}
+.search-wrap input::placeholder { color: var(--muted); }
+.search-wrap input:focus { border-color: rgba(124,92,255,0.5); }
+.search-ico {
+  position: absolute; left: 0.85rem; top: 50%;
+  transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 1rem;
+}
+.hdr-stats {
+  margin-left: auto; display: flex; gap: 1.5rem;
+  font-size: 0.8rem; color: var(--muted);
+}
+.hdr-stat strong { color: var(--text); font-weight: 600; }
+
+/* CATEGORY NAV */
+.cat-nav {
+  background: rgba(7,7,15,0.8); border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-inner {
+  max-width: 1440px; margin: 0 auto;
+  padding: 0.65rem 2rem;
+  display: flex; gap: 0.4rem; align-items: center;
+}
+.cat-pill {
+  display: flex; align-items: center; gap: 0.35rem;
+  padding: 0.38rem 0.9rem; border-radius: 100px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  font-family: 'Outfit', sans-serif;
+}
+.cat-pill:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+.cat-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* PLATFORM BAR */
+.plat-bar {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 2rem;
+}
+.plat-inner {
+  max-width: 1440px; margin: 0 auto;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.plat-label {
+  font-size: 0.72rem; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em; margin-right: 0.25rem;
+}
+.plat-btn {
+  padding: 0.28rem 0.8rem; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font-size: 0.8rem; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+  font-family: 'Outfit', sans-serif;
+}
+.plat-btn:hover, .plat-btn.active {
+  background: var(--surface2); color: var(--text);
+  border-color: rgba(255,255,255,0.2);
+}
+
+/* MAIN */
+.main-wrap { max-width: 1440px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+.result-info {
+  font-size: 0.82rem; color: var(--muted); margin-bottom: 1.25rem;
+}
+.cat-section { margin-bottom: 2.75rem; }
+.section-head {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 1.1rem; padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;
+}
+.section-count {
+  font-size: 0.72rem; font-weight: 500; padding: 0.15rem 0.55rem;
+  border-radius: 100px; background: var(--surface2); color: var(--muted);
+}
+.section-desc { font-size: 0.82rem; color: var(--muted); margin-left: auto; }
+
+/* GRID */
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 0.9rem;
+}
+
+/* APP CARD */
+.app-card {
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 1.15rem; display: flex; flex-direction: column; gap: 0.65rem;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  cursor: default;
+}
+.app-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+}
+.card-top { display: flex; align-items: flex-start; gap: 0.75rem; }
+.app-icon {
+  width: 50px; height: 50px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.card-meta { flex: 1; min-width: 0; }
+.app-name {
+  font-size: 0.95rem; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 0.2rem;
+}
+.app-badge {
+  display: inline-block; font-size: 0.68rem; font-weight: 600;
+  padding: 0.1rem 0.5rem; border-radius: 100px;
+}
+.app-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+.features { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.feat {
+  font-size: 0.68rem; padding: 0.18rem 0.5rem; border-radius: 6px;
+  background: var(--surface2); color: var(--muted);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.card-meta-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.76rem; color: var(--muted);
+}
+.rating-star { color: #FFB800; }
+.dl-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; }
+.dl-btn {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.35rem 0.72rem; border-radius: 8px;
+  font-size: 0.72rem; font-weight: 600;
+  text-decoration: none; transition: opacity 0.15s, transform 0.1s;
+  font-family: 'Outfit', sans-serif; white-space: nowrap;
+}
+.dl-btn:hover { opacity: 0.78; transform: scale(0.97); }
+.dl-a { background: rgba(61,220,132,0.12); color: #3DDC84; border: 1px solid rgba(61,220,132,0.22); }
+.dl-i { background: rgba(120,180,255,0.12); color: #78B4FF; border: 1px solid rgba(120,180,255,0.22); }
+.dl-w { background: rgba(255,255,255,0.05); color: #9999BB; border: 1px solid rgba(255,255,255,0.1); }
+
+/* NO RESULTS */
+.no-results {
+  grid-column: 1/-1; text-align: center;
+  padding: 5rem 2rem; color: var(--muted);
+}
+.no-results .big { font-size: 3.5rem; margin-bottom: 1rem; }
+.no-results h3 { font-size: 1.1rem; font-weight: 500; color: var(--text); margin-bottom: 0.4rem; }
+
+/* SCROLL TOP */
+#scroll-top {
+  position: fixed; bottom: 2rem; right: 2rem;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); border: none; color: #fff;
+  font-size: 1.2rem; cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s; z-index: 50;
+}
+#scroll-top.show { opacity: 1; pointer-events: all; }
+
+/* HERO BANNER */
+.hero {
+  max-width: 1440px; margin: 0 auto;
+  padding: 2rem 2rem 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+}
+.hero-text h1 {
+  font-size: 2rem; font-weight: 800; line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+.hero-text h1 span {
+  background: linear-gradient(135deg, #7C5CFF, #FF5CF3);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-text p { font-size: 0.9rem; color: var(--muted); }
+.hero-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.hero-pill {
+  padding: 0.4rem 0.9rem; border-radius: 100px;
+  font-size: 0.78rem; font-weight: 600; border: 1px solid;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="logo"><span class="logo-hex">⬡</span> AppVerse</div>
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" id="search" placeholder="Search apps, games, features..." oninput="filterApps()">
+    </div>
+    <div class="hdr-stats">
+      <div class="hdr-stat"><strong id="total-count">93</strong> Apps</div>
+      <div class="hdr-stat"><strong>15</strong> Categories</div>
+      <div class="hdr-stat"><strong>3</strong> Platforms</div>
+    </div>
+  </div>
+</header>
+
+<div class="cat-nav">
+  <div class="cat-inner" id="cat-nav"></div>
+</div>
+
+<div class="plat-bar">
+  <div class="plat-inner">
+    <span class="plat-label">Platform</span>
+    <button class="plat-btn active" onclick="setPlatform('all',this)">🌍 All</button>
+    <button class="plat-btn" onclick="setPlatform('android',this)">🤖 Android</button>
+    <button class="plat-btn" onclick="setPlatform('ios',this)"> iOS</button>
+    <button class="plat-btn" onclick="setPlatform('web',this)">🌐 Web</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>Discover the World's Best <span>Apps & Games</span></h1>
+    <p>Categorized by purpose · Linked to official download sources · Updated globally</p>
+  </div>
+  <div class="hero-pills" id="hero-pills"></div>
+</div>
+
+<div class="main-wrap">
+  <div class="result-info" id="result-info"></div>
+  <div id="content"></div>
+</div>
+
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+const CATS = [
+  { id:'all',         name:'All Apps',              color:'#7C5CFF', emoji:'✦',  desc:'Every app and game' },
+  { id:'social',      name:'Social & Communication',color:'#6C5CE7', emoji:'💬', desc:'Connect with the world' },
+  { id:'productivity',name:'Productivity',           color:'#0097A7', emoji:'⚡', desc:'Work smarter, faster' },
+  { id:'entertainment',name:'Entertainment',         color:'#E91E63', emoji:'🎬', desc:'Movies, music & more' },
+  { id:'action',      name:'Action Games',           color:'#FF5722', emoji:'🔥', desc:'Fast-paced combat' },
+  { id:'rpg',         name:'RPG Games',              color:'#9C27B0', emoji:'⚔️', desc:'Epic adventures & worlds' },
+  { id:'puzzle',      name:'Puzzle Games',           color:'#00BCD4', emoji:'🧩', desc:'Brain-teasing challenges' },
+  { id:'strategy',    name:'Strategy Games',         color:'#4CAF50', emoji:'♟️', desc:'Plan, build, conquer' },
+  { id:'casual',      name:'Casual Games',           color:'#FF9800', emoji:'🎮', desc:'Fun for everyone' },
+  { id:'health',      name:'Health & Fitness',       color:'#00C853', emoji:'💪', desc:'Body & mind wellness' },
+  { id:'education',   name:'Education',              color:'#FF6F00', emoji:'📚', desc:'Learn anything, anywhere' },
+  { id:'finance',     name:'Finance & Banking',      color:'#1976D2', emoji:'💰', desc:'Manage your money' },
+  { id:'shopping',    name:'Shopping',               color:'#F57C00', emoji:'🛍️', desc:'Find the best deals' },
+  { id:'travel',      name:'Travel & Navigation',    color:'#00897B', emoji:'✈️', desc:'Explore the world' },
+  { id:'creative',    name:'Photography & Creative', color:'#AD1457', emoji:'🎨', desc:'Create stunning visuals' },
+  { id:'news',        name:'News & Information',     color:'#546E7A', emoji:'📰', desc:'Stay informed' },
+];
+
+const APPS = [
+  // SOCIAL
+  {id:1,  name:'WhatsApp',         cat:'social',       emoji:'💬', desc:'End-to-end encrypted messaging, voice & video calls for over 2 billion users worldwide',         feats:['Messaging','Video Calls','File Sharing','Groups'],          rating:4.4, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.whatsapp',                        i:'https://apps.apple.com/app/id310633997',     w:'https://web.whatsapp.com'},
+  {id:2,  name:'Instagram',        cat:'social',       emoji:'📸', desc:'Photo & video sharing platform with Stories, Reels, shopping, and live broadcasts',               feats:['Stories','Reels','Shopping','Live'],                         rating:4.5, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.instagram.android',               i:'https://apps.apple.com/app/id389801252',     w:'https://instagram.com'},
+  {id:3,  name:'Facebook',         cat:'social',       emoji:'👥', desc:"World's largest social network for connecting with friends, family, and communities",              feats:['News Feed','Groups','Marketplace','Events'],                 rating:3.8, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.facebook.katana',                 i:'https://apps.apple.com/app/id284882215',     w:'https://facebook.com'},
+  {id:4,  name:'X (Twitter)',      cat:'social',       emoji:'✖️', desc:'Real-time microblogging platform for news, trending topics, and public conversations',            feats:['Tweets','Spaces','Communities','Trending'],                  rating:4.2, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.twitter.android',                 i:'https://apps.apple.com/app/id333903271',     w:'https://x.com'},
+  {id:5,  name:'Telegram',         cat:'social',       emoji:'✈️', desc:'Fast, secure messaging with supergroups up to 200K members, channels, and powerful bots',         feats:['Supergroups','Channels','Bots','Self-Destruct'],             rating:4.5, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=org.telegram.messenger',              i:'https://apps.apple.com/app/id686449807',     w:'https://web.telegram.org'},
+  {id:6,  name:'Discord',          cat:'social',       emoji:'🎮', desc:'Voice, video, and text communities built for gaming, creators, and every kind of interest',       feats:['Servers','Voice Chat','Screen Share','Bots'],               rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.discord',                         i:'https://apps.apple.com/app/id985746746',     w:'https://discord.com'},
+  {id:7,  name:'Snapchat',         cat:'social',       emoji:'👻', desc:'Ephemeral photo and video sharing with AR lenses, stories, and Snap Map location sharing',        feats:['Snaps','Stories','AR Lenses','Snap Map'],                    rating:4.2, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.snapchat.android',                i:'https://apps.apple.com/app/id447188370'},
+  {id:8,  name:'LinkedIn',         cat:'social',       emoji:'💼', desc:'Professional networking platform for job searching, career development, and B2B connections',     feats:['Jobs','Networking','Learning','Recruiter'],                  rating:4.3, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.linkedin.android',               i:'https://apps.apple.com/app/id288429040',     w:'https://linkedin.com'},
+  {id:9,  name:'TikTok',           cat:'social',       emoji:'🎵', desc:'Short-form video platform powered by AI recommendations with creator monetization tools',         feats:['Short Videos','LIVE','Duets','Creator Fund'],               rating:4.5, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically',            i:'https://apps.apple.com/app/id835599320',     w:'https://tiktok.com'},
+  {id:10, name:'Signal',           cat:'social',       emoji:'🔒', desc:'Privacy-first encrypted messaging app endorsed by security experts and journalists',              feats:['E2E Encrypted','Disappearing Msgs','Note to Self','Groups'],  rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms',          i:'https://apps.apple.com/app/id874139669'},
+
+  // PRODUCTIVITY
+  {id:11, name:'Microsoft 365',    cat:'productivity', emoji:'📄', desc:'Complete suite: Word, Excel, PowerPoint, Teams, and Outlook with cloud storage and AI Copilot', feats:['Word','Excel','PowerPoint','Copilot AI'],                    rating:4.6, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.microsoft.office.officehubrow',  i:'https://apps.apple.com/app/id541164041',     w:'https://microsoft.com/office'},
+  {id:12, name:'Google Docs',      cat:'productivity', emoji:'📝', desc:'Real-time collaborative cloud document editing with voice typing, templates, and smart suggestions',feats:['Collaboration','Offline Mode','Templates','AI Help'],        rating:4.5, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.google.android.apps.docs.editors.docs',i:'https://apps.apple.com/app/id842842640', w:'https://docs.google.com'},
+  {id:13, name:'Notion',           cat:'productivity', emoji:'◻️', desc:'All-in-one workspace combining notes, wikis, project databases, and AI writing assistant',        feats:['Databases','Wikis','AI Writer','Teams'],                     rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=notion.id',                           i:'https://apps.apple.com/app/id1232780281',    w:'https://notion.so'},
+  {id:14, name:'Trello',           cat:'productivity', emoji:'📋', desc:'Visual Kanban-style project management with boards, lists, cards, and workflow automation',        feats:['Kanban','Automation','Power-Ups','Checklists'],              rating:4.4, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.trello',                          i:'https://apps.apple.com/app/id461504587',     w:'https://trello.com'},
+  {id:15, name:'Slack',            cat:'productivity', emoji:'#️⃣', desc:'Business messaging platform with organized channels, 2,400+ integrations, and AI Slack Buddy',  feats:['Channels','Huddles','Integrations','Workflow'],              rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.Slack',                           i:'https://apps.apple.com/app/id618783545',     w:'https://slack.com'},
+  {id:16, name:'Zoom',             cat:'productivity', emoji:'📹', desc:'Video conferencing platform for meetings, webinars, virtual events, and AI meeting summaries',    feats:['Video Calls','Webinars','AI Notes','Breakout Rooms'],        rating:4.2, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=us.zoom.videomeetings',               i:'https://apps.apple.com/app/id546505307',     w:'https://zoom.us'},
+  {id:17, name:'Todoist',          cat:'productivity', emoji:'✅', desc:'Powerful task manager with natural language input, priority levels, and productivity analytics',    feats:['Natural Language','Priorities','Projects','Karma Score'],    rating:4.7, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.todoist.android.Todoist',         i:'https://apps.apple.com/app/id572688855',     w:'https://todoist.com'},
+  {id:18, name:'1Password',        cat:'productivity', emoji:'🔑', desc:'Industry-leading password manager with Travel Mode, secure sharing, and breach monitoring',       feats:['Password Vault','2FA','Travel Mode','Sharing'],             rating:4.8, dl:'10M+',   a:'https://play.google.com/store/apps/details?id=com.onepassword.android',             i:'https://apps.apple.com/app/id568903335',     w:'https://1password.com'},
+  {id:19, name:'Asana',            cat:'productivity', emoji:'🎯', desc:'Work management platform with timelines, goals tracking, portfolios, and workflow automation',     feats:['Timelines','Goals','Portfolios','Automation'],              rating:4.5, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.asana.app',                       i:'https://apps.apple.com/app/id489969512',     w:'https://asana.com'},
+  {id:20, name:'Evernote',         cat:'productivity', emoji:'🐘', desc:'Note-taking and organization app with web clipper, handwriting support, and smart search',        feats:['Notes','Web Clipper','Templates','Search'],                  rating:4.2, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.evernote',                        i:'https://apps.apple.com/app/id281796108',     w:'https://evernote.com'},
+
+  // ENTERTAINMENT
+  {id:21, name:'Netflix',          cat:'entertainment',emoji:'🎬', desc:'Global streaming service with original movies, series, anime, and documentaries in 4K HDR',      feats:['4K HDR','Downloads','Multiple Profiles','Gaming'],          rating:4.4, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.netflix.mediaclient',              i:'https://apps.apple.com/app/id363590051',     w:'https://netflix.com'},
+  {id:22, name:'YouTube',          cat:'entertainment',emoji:'▶️', desc:'Video streaming giant with 500+ hours uploaded per minute, Shorts, live streams, and podcasts',   feats:['Shorts','Live','Podcasts','Premium'],                        rating:4.4, dl:'10B+',   a:'https://play.google.com/store/apps/details?id=com.google.android.youtube',          i:'https://apps.apple.com/app/id544007664',     w:'https://youtube.com'},
+  {id:23, name:'Spotify',          cat:'entertainment',emoji:'🎵', desc:'100M+ songs, podcasts, and audiobooks with personalized AI DJ and collaborative playlists',       feats:['Music','Podcasts','Audiobooks','AI DJ'],                     rating:4.5, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.spotify.music',                   i:'https://apps.apple.com/app/id324684580',     w:'https://spotify.com'},
+  {id:24, name:'Disney+',          cat:'entertainment',emoji:'✨', desc:'Disney, Pixar, Marvel, Star Wars, and National Geographic in stunning 4K Dolby Vision',           feats:['Marvel','Star Wars','4K Dolby Vision','Downloads'],         rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.disney.disneyplus',               i:'https://apps.apple.com/app/id1446075923',    w:'https://disneyplus.com'},
+  {id:25, name:'Prime Video',      cat:'entertainment',emoji:'🎭', desc:"Amazon's streaming platform with award-winning originals, live sports, and X-Ray trivia",         feats:['Originals','Live Sports','X-Ray','Downloads'],              rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.amazon.avod.thirdpartyclient',    i:'https://apps.apple.com/app/id545519333',     w:'https://primevideo.com'},
+  {id:26, name:'Twitch',           cat:'entertainment',emoji:'🟣', desc:'Live streaming platform for gaming, esports, music, and creative content with chat interaction', feats:['Live Streaming','Clips','Subscriptions','Bits'],            rating:4.3, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=tv.twitch.android.app',               i:'https://apps.apple.com/app/id460177396',     w:'https://twitch.tv'},
+  {id:27, name:'Apple Music',      cat:'entertainment',emoji:'🎸', desc:'90M+ songs with lossless and spatial audio, live radio stations, and exclusive releases',         feats:['Lossless','Spatial Audio','Live Radio','Lyrics'],           rating:4.5, dl:'500M+',                                                                                                                  i:'https://apps.apple.com/app/id1108187390',    w:'https://music.apple.com'},
+  {id:28, name:'SoundCloud',       cat:'entertainment',emoji:'🎧', desc:'Largest independent music platform where artists share exclusive tracks, mixes, and demos',       feats:['Indie Artists','Reposts','Mixes','Monetize'],               rating:4.3, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.soundcloud.android',              i:'https://apps.apple.com/app/id336353151',     w:'https://soundcloud.com'},
+
+  // ACTION GAMES
+  {id:29, name:'PUBG Mobile',      cat:'action',       emoji:'🔫', desc:'100-player photorealistic battle royale with tactical depth, vehicles, and ranked seasons',       feats:['Battle Royale','Squads','Vehicles','Ranked Mode'],          rating:4.2, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.tencent.ig',                      i:'https://apps.apple.com/app/id1330123889'},
+  {id:30, name:'Call of Duty: Mobile',cat:'action',    emoji:'💥', desc:'Iconic FPS franchise on mobile with multiplayer, Warzone battle royale, and zombie survival',     feats:['Multiplayer','Warzone','Zombies','Ranked'],                  rating:4.5, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter',  i:'https://apps.apple.com/app/id1287282214'},
+  {id:31, name:'Fortnite',         cat:'action',       emoji:'🏗️', desc:'Building + shooting battle royale with massive live events, LEGO mode, and constant crossovers',  feats:['Battle Royale','Building','LEGO Mode','Creative'],          rating:4.3, dl:'350M+ reg', a:'https://epicgames.com/fortnite/en-US/mobile-android',                              i:'https://epicgames.com/fortnite',             w:'https://fortnite.com'},
+  {id:32, name:'Free Fire',        cat:'action',       emoji:'🔥', desc:'10-minute battle royale with 50 players, unique characters with special abilities, and pets',     feats:['Fast Matches','Characters','Pets','Guild'],                 rating:4.2, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.dts.freefireth',                  i:'https://apps.apple.com/app/id1300146617'},
+  {id:33, name:'Brawl Stars',      cat:'action',       emoji:'⭐', desc:'Fast-paced 3v3 multiplayer with 50+ unique brawlers, seasonal content, and esports scene',        feats:['3v3 Modes','50+ Brawlers','Club League','Esports'],         rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.supercell.brawlstars',            i:'https://apps.apple.com/app/id1229016807'},
+  {id:34, name:'Genshin Impact',   cat:'action',       emoji:'🌟', desc:'Open-world action RPG with anime aesthetics, elemental combat system, and co-op exploration',     feats:['Open World','Elemental Combat','Co-op','Gacha'],            rating:4.5, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.miHoYo.GenshinImpact',           i:'https://apps.apple.com/app/id1517783697',    w:'https://genshin.hoyoverse.com'},
+
+  // RPG GAMES
+  {id:35, name:'Pokémon GO',       cat:'rpg',          emoji:'⚡', desc:'Augmented reality creature-catching adventure that gets you exploring the real world around you',  feats:['AR Catching','Raids','Trading','PvP Battles'],              rating:4.1, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.nianticlabs.pokemongo',           i:'https://apps.apple.com/app/id1094591345'},
+  {id:36, name:'Diablo Immortal',  cat:'rpg',          emoji:'👹', desc:'Full Diablo hack-and-slash on mobile with dungeons, rifts, clans, and live service seasons',      feats:['Dungeons','PvP','Clans','Paragon System'],                  rating:4.2, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.blizzard.diablo.immortal',        i:'https://apps.apple.com/app/id1493925145'},
+  {id:37, name:'Honkai: Star Rail', cat:'rpg',         emoji:'🚂', desc:'Turn-based sci-fi RPG with deep narrative, memorable characters, and Simulated Universe mode',    feats:['Turn-Based','Simulated Universe','Story','Gacha'],          rating:4.7, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.HoYoverse.hkrpgoversea',         i:'https://apps.apple.com/app/id6448541720',    w:'https://hsr.hoyoverse.com'},
+  {id:38, name:'Sky: Children of Light',cat:'rpg',     emoji:'☁️', desc:'Breathtaking social adventure game focused on kindness, exploration, and musical interaction',    feats:['Social','Exploration','Seasonal Events','Co-op'],           rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.tgc.sky.android',                 i:'https://apps.apple.com/app/id1462117269'},
+  {id:39, name:'RAID: Shadow Legends',cat:'rpg',       emoji:'🛡️', desc:'Epic fantasy RPG with 700+ champions to collect, upgrade, and battle in PvE and PvP content',   feats:['700+ Champions','Arena PvP','Clan Boss','Dungeons'],        rating:4.5, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.plarium.raidlegends',             i:'https://apps.apple.com/app/id1343552695',    w:'https://plarium.com'},
+
+  // PUZZLE GAMES
+  {id:40, name:'Candy Crush Saga', cat:'puzzle',       emoji:'🍬', desc:'Iconic match-3 puzzle game with thousands of colourful levels, boosters, and limited-time events', feats:['Match-3','Boosters','Daily Challenges','Lives'],            rating:4.4, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.king.candycrushsaga',             i:'https://apps.apple.com/app/id553834731',     w:'https://king.com/game/candycrush'},
+  {id:41, name:'Among Us',         cat:'puzzle',       emoji:'🚀', desc:'Social deduction game of trust and betrayal set in a space station with 4-15 players',            feats:['Social Deduction','Roles','Sabotage','Cosmetics'],          rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.innersloth.spacemafia',           i:'https://apps.apple.com/app/id1351168404'},
+  {id:42, name:'Monument Valley',  cat:'puzzle',       emoji:'🏛️', desc:'Award-winning M.C. Escher-inspired impossible architecture puzzle art game',                     feats:['Optical Illusions','Minimal UI','Art','Story'],             rating:4.7, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.ustwo.monumentvalley',            i:'https://apps.apple.com/app/id728293409'},
+  {id:43, name:'2048',             cat:'puzzle',       emoji:'2️⃣', desc:'Addictive number-sliding puzzle game where you combine tiles to reach the elusive 2048 tile',    feats:['Number Puzzles','Undo','High Scores','Swipe Control'],      rating:4.4, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.estoty.game2048',                 i:'https://apps.apple.com/app/id871033347',     w:'https://play2048.co'},
+  {id:44, name:'Sudoku',           cat:'puzzle',       emoji:'🔢', desc:'Classic Japanese number logic puzzle with easy to expert difficulty levels and hints system',      feats:['6 Difficulty Levels','Hints','Daily Puzzle','Statistics'],  rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.orangeudroid.sudoku',             i:'https://apps.apple.com/app/id366247097'},
+
+  // STRATEGY GAMES
+  {id:45, name:'Clash of Clans',   cat:'strategy',     emoji:'⚔️', desc:'Build a village, raise a clan, and compete in Clan Wars against millions of players globally',   feats:['Village Building','Clan Wars','Builder Base','Legends'],    rating:4.5, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.supercell.clashofclans',         i:'https://apps.apple.com/app/id529479190'},
+  {id:46, name:'Rise of Kingdoms', cat:'strategy',     emoji:'👑', desc:'Real-time strategy with 13 historic civilizations, alliances, and massive kingdom vs kingdom wars',feats:['13 Civilizations','KvK Wars','Commanders','Alliance'],      rating:4.5, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.lilithgame.roc.gp',              i:'https://apps.apple.com/app/id1354260888'},
+  {id:47, name:'Clash Royale',     cat:'strategy',     emoji:'🃏', desc:'Real-time card-based tower defense duels against players worldwide with seasonal ladders',         feats:['Card Decks','Live 1v1','Clan Wars','Pass Royale'],          rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.supercell.clashroyale',          i:'https://apps.apple.com/app/id1053012308'},
+  {id:48, name:'Plants vs Zombies',cat:'strategy',     emoji:'🌻', desc:'Iconic tower defense where creative plants battle hilarious zombie hordes across multiple worlds',   feats:['Tower Defense','Adventure','Zen Garden','Pinata Party'],    rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.ea.game.pvzfree_row',            i:'https://apps.apple.com/app/id1507125502'},
+  {id:49, name:'WH40K: Tacticus',  cat:'strategy',     emoji:'🦾', desc:'Official Warhammer 40K turn-based tactical strategy with iconic Space Marines and Chaos units',   feats:['Turn-Based Tactics','Guild Wars','Campaigns','PvP'],        rating:4.5, dl:'10M+',   a:'https://play.google.com/store/apps/details?id=com.snowprint.warhammer40000tacticus',i:'https://apps.apple.com/app/id1550406723'},
+
+  // CASUAL GAMES
+  {id:50, name:'Subway Surfers',   cat:'casual',       emoji:'🏃', desc:'The original endless runner with vibrant world cities, hoverboards, and seasonal events',         feats:['Endless Runner','Hoverboards','World Tour','Daily Hunt'],   rating:4.5, dl:'5B+',    a:'https://play.google.com/store/apps/details?id=com.kiloo.subwaysurf',                i:'https://apps.apple.com/app/id512939461'},
+  {id:51, name:'Temple Run 2',     cat:'casual',       emoji:'🏛️', desc:'Classic jungle temple endless runner with obstacles, power-ups, and multiple unique characters',  feats:['Infinite Runner','Power-Ups','Leaderboards','Characters'],  rating:4.2, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.imangi.templerun2',               i:'https://apps.apple.com/app/id572395608'},
+  {id:52, name:'Angry Birds Reloaded',cat:'casual',    emoji:'🐦', desc:'Physics-based slingshot puzzle fun as you launch birds to topple pig structures',                 feats:['Physics Puzzles','New Birds','Power-Ups','Events'],         rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.rovio.baba',                      i:'https://apps.apple.com/app/id1573555597'},
+  {id:53, name:'Cut the Rope 3',   cat:'casual',       emoji:'🍭', desc:'Feed candy to adorable Om Nom by cutting ropes in clever physics-based puzzles',                  feats:['Physics Puzzles','3-Star Challenges','Characters','Worlds'], rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.zeptolab.ctr3.google',            i:'https://apps.apple.com/app/id1547038588'},
+
+  // HEALTH & FITNESS
+  {id:54, name:'MyFitnessPal',     cat:'health',       emoji:'🥗', desc:'#1 calorie counter with 14M+ food database, barcode scanner, and macro nutrition tracking',       feats:['Calorie Tracking','Barcode Scanner','Macros','Workouts'],   rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.myfitnesspal.android',            i:'https://apps.apple.com/app/id341232718',     w:'https://myfitnesspal.com'},
+  {id:55, name:'Strava',           cat:'health',       emoji:'🏃', desc:'GPS activity tracking for running, cycling, swimming, and 40+ other sports with social segments',  feats:['GPS Tracking','Segments','Challenges','Clubs'],             rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.strava',                          i:'https://apps.apple.com/app/id426826309',     w:'https://strava.com'},
+  {id:56, name:'Nike Run Club',    cat:'health',       emoji:'👟', desc:'AI-powered running coach with guided audio runs, adaptive training plans, and challenges',         feats:['Guided Runs','Training Plans','Challenges','Audio Coach'],   rating:4.7, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.nike.plusgps',                    i:'https://apps.apple.com/app/id387771637'},
+  {id:57, name:'Headspace',        cat:'health',       emoji:'🧘', desc:'Guided meditation, sleep sounds, stress reduction, and mindfulness programs for all levels',       feats:['Meditation','Sleep Stories','Focus','Move Exercises'],       rating:4.9, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.getsomeheadspace.android',        i:'https://apps.apple.com/app/id493145008',     w:'https://headspace.com'},
+  {id:58, name:'Calm',             cat:'health',       emoji:'🌙', desc:'Sleep, meditation, and relaxation app featuring celebrity sleep stories and breathing exercises',   feats:['Sleep Stories','Breathing','Masterclasses','Kids Content'],  rating:4.8, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.calm.android',                    i:'https://apps.apple.com/app/id571800810',     w:'https://calm.com'},
+  {id:59, name:'Fitbit',           cat:'health',       emoji:'⌚', desc:'Comprehensive health & fitness tracker with sleep analysis, heart rate, ECG, and stress monitoring',feats:['Heart Rate','Sleep Score','Stress','ECG'],                  rating:4.1, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.fitbit.FitbitMobile',             i:'https://apps.apple.com/app/id462638897'},
+  {id:60, name:'Noom',             cat:'health',       emoji:'⚖️', desc:'Psychology-based weight loss program with personal coaching, food logging, and habit tracking',   feats:['Coaching','Psychology','Food Logging','Community Groups'],   rating:4.4, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.wsl.noom',                        i:'https://apps.apple.com/app/id634598719',     w:'https://noom.com'},
+
+  // EDUCATION
+  {id:61, name:'Duolingo',         cat:'education',    emoji:'🦉', desc:'Gamified language learning in 40+ languages with daily streaks, leagues, and story mode',          feats:['40+ Languages','Streaks','Leagues','Stories'],              rating:4.7, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.duolingo',                        i:'https://apps.apple.com/app/id570060128',     w:'https://duolingo.com'},
+  {id:62, name:'Khan Academy',     cat:'education',    emoji:'📚', desc:'Free world-class education in math, science, computing, and humanities for all learners',          feats:['Free Courses','Practice Exercises','Progress','SAT Prep'],  rating:4.7, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=org.khanacademy.android',             i:'https://apps.apple.com/app/id469863705',     w:'https://khanacademy.org'},
+  {id:63, name:'Coursera',         cat:'education',    emoji:'🎓', desc:'University-level courses, specializations, and degrees from 200+ top global institutions',         feats:['University Courses','Certificates','Degrees','AI Skills'],  rating:4.6, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=org.coursera.android',                i:'https://apps.apple.com/app/id736535961',     w:'https://coursera.org'},
+  {id:64, name:'Udemy',            cat:'education',    emoji:'💡', desc:'210,000+ video courses in programming, business, design, marketing, and personal development',     feats:['210K+ Courses','Lifetime Access','Certificates','Q&A'],     rating:4.5, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.udemy.android',                   i:'https://apps.apple.com/app/id562413829',     w:'https://udemy.com'},
+  {id:65, name:'Photomath',        cat:'education',    emoji:'🔢', desc:'Scan and solve math problems with camera AI showing step-by-step explanations for all levels',    feats:['Camera Solver','Step-by-Step','Graphs','Advanced Math'],    rating:4.8, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.microblink.photomath',            i:'https://apps.apple.com/app/id919087726'},
+  {id:66, name:'Brilliant',        cat:'education',    emoji:'🧠', desc:'Interactive visual STEM learning through guided problem-solving in math, science, and CS',         feats:['Interactive Problems','Visual Learning','STEM','Paths'],    rating:4.8, dl:'10M+',   a:'https://play.google.com/store/apps/details?id=org.brilliant.android',               i:'https://apps.apple.com/app/id913335252',     w:'https://brilliant.org'},
+
+  // FINANCE
+  {id:67, name:'PayPal',           cat:'finance',      emoji:'💳', desc:'Global digital payments, P2P money transfers, buy now pay later, and crypto trading in one app',  feats:['Send Money','BNPL','Crypto','Business Tools'],              rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.paypal.android.p2pmobile',        i:'https://apps.apple.com/app/id283646709',     w:'https://paypal.com'},
+  {id:68, name:'Robinhood',        cat:'finance',      emoji:'📈', desc:'Commission-free stock, ETF, options, and crypto trading with fractional shares and IRA accounts',  feats:['Stocks','Options','Crypto','Gold Membership'],              rating:4.2, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.robinhood.android',               i:'https://apps.apple.com/app/id938003185',     w:'https://robinhood.com'},
+  {id:69, name:'Coinbase',         cat:'finance',      emoji:'₿',  desc:'Leading crypto exchange to buy, sell, stake, and manage 250+ digital assets with learning rewards',feats:['250+ Cryptos','Staking','NFTs','Earn Rewards'],             rating:4.4, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.coinbase.android',                i:'https://apps.apple.com/app/id886427730',     w:'https://coinbase.com'},
+  {id:70, name:'Google Pay',       cat:'finance',      emoji:'💰', desc:'Fast and secure tap-to-pay, P2P transfers, and Google Wallet for transit passes and boarding passes',feats:['Tap to Pay','P2P Transfers','Google Wallet','Offers'],      rating:4.5, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user',i:'https://apps.apple.com/app/id1193357041', w:'https://pay.google.com'},
+  {id:71, name:'Cash App',         cat:'finance',      emoji:'💵', desc:'P2P payments, banking, stock investing, and Bitcoin all combined in one simple super-app',         feats:['P2P Payments','Debit Card','Investing','Bitcoin'],          rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.squareup.cash',                   i:'https://apps.apple.com/app/id711923939'},
+  {id:72, name:'Mint',             cat:'finance',      emoji:'🌿', desc:'Personal finance dashboard tracking budgets, bills, credit score, and investment performance',     feats:['Budgets','Bill Tracking','Credit Score','Investments'],     rating:4.0, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.mint',                            i:'https://apps.apple.com/app/id300238550',     w:'https://mint.intuit.com'},
+
+  // SHOPPING
+  {id:73, name:'Amazon Shopping',  cat:'shopping',     emoji:'📦', desc:"World's largest online marketplace with 350M+ products and Prime same-day or next-day delivery",  feats:['Prime Delivery','Try Before Buy','Alexa','Subscribe & Save'],rating:4.4, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping',   i:'https://apps.apple.com/app/id297606951',     w:'https://amazon.com'},
+  {id:74, name:'eBay',             cat:'shopping',     emoji:'🏷️', desc:'Global marketplace for new, used, and collectible items via auctions and fixed-price listings',    feats:['Auctions','Buy It Now','Watchlist','Seller Tools'],         rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.ebay.mobile',                     i:'https://apps.apple.com/app/id282614216',     w:'https://ebay.com'},
+  {id:75, name:'Etsy',             cat:'shopping',     emoji:'🎀', desc:'Unique handmade, vintage, and custom-designed goods from 5M+ independent creators worldwide',      feats:['Handmade','Vintage','Custom Orders','Maker Stories'],       rating:4.6, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.etsy.android',                    i:'https://apps.apple.com/app/id477128284',     w:'https://etsy.com'},
+  {id:76, name:'SHEIN',            cat:'shopping',     emoji:'👗', desc:'Ultra-fast fashion platform adding 2,000–10,000 new styles daily with size-inclusive options',     feats:['Flash Sales','Try-On AR','Loyalty Points','Size Inclusive'],rating:4.5, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.zzkko',                           i:'https://apps.apple.com/app/id878577184',     w:'https://shein.com'},
+  {id:77, name:'Wish',             cat:'shopping',     emoji:'🛒', desc:'Budget-friendly global shopping marketplace with deeply discounted products from worldwide sellers',feats:['Deep Discounts','Wish Local','Returns','Wish Cash'],         rating:3.9, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.contextlogic.wish',               i:'https://apps.apple.com/app/id530621395',     w:'https://wish.com'},
+
+  // TRAVEL & NAVIGATION
+  {id:78, name:'Google Maps',      cat:'travel',       emoji:'🗺️', desc:'Turn-by-turn navigation, Street View, local discovery, transit routing, and offline maps',        feats:['Navigation','Street View','Transit','Explore Nearby'],      rating:4.4, dl:'10B+',   a:'https://play.google.com/store/apps/details?id=com.google.android.apps.maps',        i:'https://apps.apple.com/app/id585027354',     w:'https://maps.google.com'},
+  {id:79, name:'Airbnb',           cat:'travel',       emoji:'🏡', desc:'Book unique homes, treehouses, yachts, and experiences hosted by locals in 220+ countries',        feats:['Unique Stays','Experiences','Flexible Dates','Reviews'],    rating:4.7, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.airbnb.android',                  i:'https://apps.apple.com/app/id401626263',     w:'https://airbnb.com'},
+  {id:80, name:'Booking.com',      cat:'travel',       emoji:'🏨', desc:'Book hotels, apartments, villas, flights, and car rentals with Genius loyalty tier discounts',     feats:['1M+ Properties','Genius Discounts','Flights','Cars'],       rating:4.5, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.booking',                         i:'https://apps.apple.com/app/id367003839',     w:'https://booking.com'},
+  {id:81, name:'Uber',             cat:'travel',       emoji:'🚗', desc:'Global ride-hailing, food delivery, package shipping, and grocery delivery in one super app',       feats:['Rideshare','Uber Eats','Reserve Rides','Pet Mode'],         rating:4.3, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.ubercab',                         i:'https://apps.apple.com/app/id368677368',     w:'https://uber.com'},
+  {id:82, name:'TripAdvisor',      cat:'travel',       emoji:'🦉', desc:"World's largest travel platform with 1B+ reviews for hotels, restaurants, and attractions",        feats:['1B+ Reviews','Hotel Booking','Restaurant Guide','Experiences'],rating:4.5, dl:'100M+', a:'https://play.google.com/store/apps/details?id=com.tripadvisor.tripadvisor',         i:'https://apps.apple.com/app/id284876795',     w:'https://tripadvisor.com'},
+  {id:83, name:'Waze',             cat:'travel',       emoji:'🛣️', desc:'Community-powered GPS navigation with real-time alerts for traffic, police, accidents, and hazards',feats:['Real-Time Traffic','Police Alerts','Carpooling','Events'], rating:4.4, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.waze',                            i:'https://apps.apple.com/app/id323229106',     w:'https://waze.com'},
+
+  // PHOTOGRAPHY & CREATIVE
+  {id:84, name:'Adobe Lightroom',  cat:'creative',     emoji:'🌅', desc:'Professional photo editing and cloud-organized library with RAW support and AI Denoise tools',    feats:['RAW Editing','AI Enhance','Presets','Masking'],             rating:4.7, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.adobe.lrmobile',                  i:'https://apps.apple.com/app/id878783582',     w:'https://lightroom.adobe.com'},
+  {id:85, name:'VSCO',             cat:'creative',     emoji:'📷', desc:'Film-inspired photo and video editing with a curated aesthetic community and unique presets',      feats:['Film Presets','Community','Video Editing','Montage'],       rating:4.4, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.vsco.cam',                        i:'https://apps.apple.com/app/id588013838',     w:'https://vsco.co'},
+  {id:86, name:'Canva',            cat:'creative',     emoji:'🎨', desc:'Drag-and-drop graphic design with AI tools for social media, presentations, videos, and printing',  feats:['AI Design','Templates','Brand Kit','Magic Resize'],         rating:4.8, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=com.canva.editor',                    i:'https://apps.apple.com/app/id897446215',     w:'https://canva.com'},
+  {id:87, name:'PicsArt',          cat:'creative',     emoji:'🖼️', desc:'All-in-one photo & video editor with AI background removal, sticker creator, and collage maker',  feats:['AI Tools','Collages','Stickers','Community'],               rating:4.5, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.picsart.studio',                  i:'https://apps.apple.com/app/id587366035',     w:'https://picsart.com'},
+  {id:88, name:'CapCut',           cat:'creative',     emoji:'🎬', desc:'Powerful video editor for TikTok and social content with AI effects, auto captions, and templates',feats:['AI Effects','Auto Captions','Templates','Green Screen'],    rating:4.7, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.lemon.lvoverseas',                i:'https://apps.apple.com/app/id1500855883',    w:'https://capcut.com'},
+
+  // NEWS & INFORMATION
+  {id:89, name:'Reddit',           cat:'news',         emoji:'🔴', desc:'Network of 100K+ communities for discussion, news, memes, and entertainment across every topic',   feats:['Communities','AMA Sessions','Awards','Chat'],               rating:4.2, dl:'500M+',  a:'https://play.google.com/store/apps/details?id=com.reddit.frontpage',                i:'https://apps.apple.com/app/id1064216828',    w:'https://reddit.com'},
+  {id:90, name:'BBC News',         cat:'news',         emoji:'📺', desc:'Breaking global news, world coverage, and trusted journalism with live TV and regional content',   feats:['Live TV','Breaking News','Regions','Audio'],                rating:4.3, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=bbc.mobile.news.ww',                 i:'https://apps.apple.com/app/id364395914',     w:'https://bbc.com/news'},
+  {id:91, name:'CNN',              cat:'news',         emoji:'🌐', desc:'24/7 breaking news, politics, entertainment, health, and weather from CNN journalists globally',   feats:['Breaking News','Live TV','Newsletters','Video Reports'],    rating:4.1, dl:'50M+',   a:'https://play.google.com/store/apps/details?id=com.cnn.mobile.android.phone',        i:'https://apps.apple.com/app/id331786748',     w:'https://cnn.com'},
+  {id:92, name:'Flipboard',        cat:'news',         emoji:'📔', desc:'Personalized magazine-style news aggregator curating stories from 38,000+ trusted sources',        feats:['Smart Magazine','Topics','38K+ Sources','RSS Reader'],      rating:4.3, dl:'100M+',  a:'https://play.google.com/store/apps/details?id=flipboard.app',                       i:'https://apps.apple.com/app/id358801284',     w:'https://flipboard.com'},
+  {id:93, name:'Google News',      cat:'news',         emoji:'📰', desc:'AI-curated personalized news feed from thousands of publishers with Full Coverage for context',   feats:['AI Curation','Full Coverage','Headlines','Local News'],     rating:4.4, dl:'1B+',    a:'https://play.google.com/store/apps/details?id=com.google.android.apps.news',        i:'https://apps.apple.com/app/id459182288',     w:'https://news.google.com'},
+];
+
+let selCat = 'all', selPlat = 'all', query = '';
+
+function getCat(id) { return CATS.find(c => c.id === id) || CATS[0]; }
+
+function renderNav() {
+  document.getElementById('cat-nav').innerHTML = CATS.map(c => `
+    <button class="cat-pill${c.id===selCat?' active':''}"
+      style="${c.id===selCat?`background:${c.color}1E;border-color:${c.color}55;color:${c.color}`:''}"
+      onclick="selCat='${c.id}';renderNav();renderApps()">
+      ${c.id!=='all'?`<span class="cat-dot" style="background:${c.color}"></span>`:''}
+      ${c.emoji} ${c.name}
+    </button>
+  `).join('');
+}
+
+function setPlatform(p, btn) {
+  selPlat = p;
+  document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderApps();
+}
+
+function filterApps() {
+  query = document.getElementById('search').value.toLowerCase().trim();
+  renderApps();
+}
+
+function cardHTML(app) {
+  const cat = getCat(app.cat);
+  const btns = [];
+  if (app.a) btns.push(`<a class="dl-btn dl-a" href="${app.a}" target="_blank" rel="noopener">🤖 Android</a>`);
+  if (app.i) btns.push(`<a class="dl-btn dl-i" href="${app.i}" target="_blank" rel="noopener"> iOS</a>`);
+  if (app.w) btns.push(`<a class="dl-btn dl-w" href="${app.w}" target="_blank" rel="noopener">🌐 Web</a>`);
+  return `<div class="app-card" style="border-color:${cat.color}1A">
+    <div class="card-top">
+      <div class="app-icon" style="background:${cat.color}1E;border:1px solid ${cat.color}33">${app.emoji}</div>
+      <div class="card-meta">
+        <div class="app-name">${app.name}</div>
+        <span class="app-badge" style="background:${cat.color}18;color:${cat.color}">${cat.emoji} ${cat.name}</span>
+      </div>
+    </div>
+    <div class="app-desc">${app.desc}</div>
+    <div class="features">${app.feats.map(f=>`<span class="feat">${f}</span>`).join('')}</div>
+    <div class="card-meta-row">
+      <span class="rating-star">${app.rating}★</span>
+      <span>·</span>
+      <span>${app.dl} downloads</span>
+    </div>
+    <div class="dl-row">${btns.join('')}</div>
+  </div>`;
+}
+
+function renderApps() {
+  const filtered = APPS.filter(app => {
+    const mc = selCat === 'all' || app.cat === selCat;
+    const mp = selPlat === 'all' || (selPlat === 'android' && app.a) || (selPlat === 'ios' && app.i) || (selPlat === 'web' && app.w);
+    const mq = !query || app.name.toLowerCase().includes(query) || app.desc.toLowerCase().includes(query) || app.feats.some(f => f.toLowerCase().includes(query));
+    return mc && mp && mq;
+  });
+
+  document.getElementById('total-count').textContent = filtered.length;
+  const info = document.getElementById('result-info');
+  const content = document.getElementById('content');
+
+  if (!filtered.length) {
+    info.textContent = '';
+    content.innerHTML = `<div class="apps-grid"><div class="no-results">
+      <div class="big">🔍</div>
+      <h3>No apps found</h3>
+      <p>Try different search terms or explore another category</p>
+    </div></div>`;
+    return;
+  }
+
+  if (selCat === 'all' && !query) {
+    const activeCats = CATS.filter(c => c.id !== 'all' && filtered.some(a => a.cat === c.id));
+    info.textContent = `${filtered.length} apps across ${activeCats.length} categories`;
+    content.innerHTML = activeCats.map(cat => {
+      const catApps = filtered.filter(a => a.cat === cat.id);
+      return `<div class="cat-section">
+        <div class="section-head">
+          <div class="section-title" style="color:${cat.color}">${cat.emoji} ${cat.name} <span class="section-count">${catApps.length}</span></div>
+          <span class="section-desc">${cat.desc}</span>
+        </div>
+        <div class="apps-grid">${catApps.map(a => cardHTML(a)).join('')}</div>
+      </div>`;
+    }).join('');
+  } else {
+    info.textContent = query ? `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${query}"` : `${filtered.length} apps`;
+    content.innerHTML = `<div class="apps-grid">${filtered.map(a => cardHTML(a)).join('')}</div>`;
+  }
+}
+
+// Hero pills
+function renderHeroPills() {
+  const top5 = CATS.filter(c => c.id !== 'all').slice(0, 5);
+  document.getElementById('hero-pills').innerHTML = top5.map(c =>
+    `<span class="hero-pill" style="background:${c.color}18;border-color:${c.color}44;color:${c.color}">${c.emoji} ${c.name.split(' ')[0]}</span>`
+  ).join('');
+}
+
+// Scroll top
+window.addEventListener('scroll', () => {
+  document.getElementById('scroll-top').classList.toggle('show', window.scrollY > 500);
+});
+
+renderNav();
+renderHeroPills();
+renderApps();
+</script>
+</body>
+</html>
